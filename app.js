@@ -242,7 +242,28 @@ if (freq !== -1) {
   if (freq !== -1 && !isCleared) {
     pitchEl.innerText = `現在の周波数: ${freq.toFixed(1)} Hz (目標: ${currentTargetFreq.toFixed(1)} Hz)`;
     const cents = 1200 * Math.log2(freq / currentTargetFreq);
-  updatePianoMatch(Math.abs(cents) <= 25);
+// 鍵盤の緑色表示
+updatePianoMatch(Math.abs(cents) <= 25);
+
+// 音程メーターの表示
+const indicator = document.getElementById('pitch-indicator');
+
+// -50〜+50セントを表示範囲にする
+const clamped = Math.max(-50, Math.min(50, cents));
+
+// 0%〜100%へ変換
+const position = ((clamped + 50) / 100) * 100;
+
+indicator.style.left = `${position}%`;
+
+// 色変更
+if (Math.abs(cents) <= 10) {
+    indicator.style.background = '#10b981';
+} else if (Math.abs(cents) <= 25) {
+    indicator.style.background = '#f59e0b';
+} else {
+    indicator.style.background = '#ef4444';
+}
     if (Math.abs(cents) <= 25) {
       if (!holdStartTime) holdStartTime = performance.now();
       const elapsed = performance.now() - holdStartTime;
