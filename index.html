@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="ja">
+  
 <head>
   <meta charset="UTF-8">
+  <link rel="stylesheet" href="piano-keyboard.css">
+  
   <title>単音ハモリ道場 - 持続音＆モード選択</title>
   <style>
     body { font-family: sans-serif; text-align: center; margin-top: 30px; background: #f4f6f9; color: #333; }
@@ -97,6 +100,22 @@
 
     <!-- コントロールボタン -->
     <div class="controls">
+    <!-- ピアノ鍵盤表示 -->
+<div class="piano-container">
+
+    <h2>🎹 ピアノ鍵盤</h2>
+
+    <div class="piano-legend">
+        <span>🔴 自分の声</span>
+        <span>🔵 正解の音</span>
+        <span>🟢 音程一致</span>
+    </div>
+
+    <div id="piano-keyboard">
+        <!-- JavaScriptで鍵盤を生成 -->
+    </div>
+
+</div>
       <button id="toggle-sound-btn" class="action-btn mute-btn">🔊 基準音: 再生中（クリックで停止）</button>
       <button id="play-chord-btn" class="action-btn chord-btn">🎹 正解の和音を聴く</button>
       <button id="next-btn" class="action-btn next-btn">⏭️ 次の問題へ</button>
@@ -120,6 +139,7 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+<script src="piano-keyboard.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
