@@ -132,6 +132,8 @@ function setQuestion(baseObj, intervalObj) {
   const targetMidi = baseObj.midi + intervalObj.semitones;
   currentBaseFreq = midiToFreq(baseObj.midi);
   currentTargetFreq = midiToFreq(targetMidi);
+  updatePianoTarget(targetMidi);
+  updatePianoBase(baseObj.midi);
 
   isCleared = false;
   holdStartTime = null;
@@ -225,6 +227,14 @@ function detectPitch() {
   analyser.getFloatTimeDomainData(buffer);
 
   const freq = autoCorrelate(buffer, audioCtx.sampleRate);
+  // 検出した周波数をMIDI番号に変換
+if (freq !== -1) {
+  const voiceMidi = Math.round(
+    69 + 12 * Math.log2(freq / 440)
+  );
+
+  updatePianoVoice(voiceMidi);
+}
   const statusEl = document.getElementById('status');
   const pitchEl = document.getElementById('pitch-display');
   const progressEl = document.getElementById('progress-bar');
@@ -232,7 +242,7 @@ function detectPitch() {
   if (freq !== -1 && !isCleared) {
     pitchEl.innerText = `現在の周波数: ${freq.toFixed(1)} Hz (目標: ${currentTargetFreq.toFixed(1)} Hz)`;
     const cents = 1200 * Math.log2(freq / currentTargetFreq);
-
+  updatePianoMatch(Math.abs(cents) <= 25);
     if (Math.abs(cents) <= 25) {
       if (!holdStartTime) holdStartTime = performance.now();
       const elapsed = performance.now() - holdStartTime;
@@ -293,7 +303,29 @@ function autoCorrelate(buf, sampleRate) {
   }
   return sampleRate / maxpos;
 }
+// ピアノ鍵盤から基準音を選択したときの処理
+window.handlePianoKeyClick = function(midi) {
 
+  // ランダムモードでは鍵盤から変更しない
+  if (currentMode === 'random') {
+    return;
+  }
+
+  // 選択した音を基準音にする
+  const selectedBase = {
+    name: `${midiToNoteName(midi)}`,
+    midi: midi
+  };
+
+  // 基準音を更新して問題を設定
+  const intervalIdx = document.getElementById('select-interval').value;
+  const selectedInterval = INTERVALS[intervalIdx];
+
+  setQuestion(selectedBase, selectedInterval);
+
+  // 基準音の鍵盤をオレンジ色にする
+  updatePianoBase(midi);
+};
 // 初期化処理
 window.addEventListener('DOMContentLoaded', () => {
   const baseSelect = document.getElementById('select-base');
